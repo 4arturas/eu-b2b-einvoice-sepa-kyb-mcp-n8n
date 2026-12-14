@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "silent-software-eu-b2b-suite": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "demonstrable_jingle/eu-einvoice-peppol-validator,demonstrable_jingle/iso20022-camt053-mt940-parser,demonstrable_jingle/sepa-pain001-pain008-validator-builder,demonstrable_jingle/eu-vies-gleif-kyb-verifier,demonstrable_jingle/eu-impressum-legal-extractor"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
