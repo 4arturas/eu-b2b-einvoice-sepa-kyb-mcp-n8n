@@ -1,0 +1,67 @@
+{
+  "name": "EU E-Invoice Validation -> DATEV Export -> SEPA pain.001 Bank Payout",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Incoming E-Invoice Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/demonstrable_jingle~eu-einvoice-peppol-validator/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"xmlContent\": $json.invoiceXml, \"exportDatev\": true, \"datevChartOfAccounts\": \"SKR03\", \"generateXlsx\": true, \"maxChargeUsd\": 0.25}"
+      },
+      "id": "apify-einvoice-validate",
+      "name": "Validate EN 16931 & Export DATEV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/demonstrable_jingle~sepa-pain001-pain008-validator-builder/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"invoices\": [$json], \"debtorName\": \"Your Company GmbH\", \"debtorIban\": \"DE89370400440532013000\", \"debtorBic\": \"COBADEFFXXX\", \"generateXlsx\": true, \"maxChargeUsd\": 0.25}"
+      },
+      "id": "apify-sepa-pain001-build",
+      "name": "Build SEPA pain.001 Credit Transfer XML",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Incoming E-Invoice Trigger": {
+      "main": [[{ "node": "Validate EN 16931 & Export DATEV", "type": "main", "index": 0 }]]
+    },
+    "Validate EN 16931 & Export DATEV": {
+      "main": [[{ "node": "Build SEPA pain.001 Credit Transfer XML", "type": "main", "index": 0 }]]
+    }
+  }
+}
