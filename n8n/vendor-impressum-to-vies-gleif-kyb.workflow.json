@@ -1,0 +1,67 @@
+{
+  "name": "EU Supplier Onboarding: Website Impressum -> Live VIES VAT & GLEIF LEI KYB",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-kyb",
+      "name": "New Vendor Domain Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/demonstrable_jingle~eu-impressum-legal-extractor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"urls\": [$json.vendorWebsite], \"maxChargeUsd\": 0.15}"
+      },
+      "id": "apify-impressum",
+      "name": "Extract Impressum Legal Entity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/demonstrable_jingle~eu-vies-gleif-kyb-verifier/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"impressumRecords\": [$json], \"renderPdf\": true, \"generateXlsx\": true, \"maxChargeUsd\": 0.25}"
+      },
+      "id": "apify-kyb-verify",
+      "name": "Verify EU VIES VAT & GLEIF LEI + Audit PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "New Vendor Domain Trigger": {
+      "main": [[{ "node": "Extract Impressum Legal Entity", "type": "main", "index": 0 }]]
+    },
+    "Extract Impressum Legal Entity": {
+      "main": [[{ "node": "Verify EU VIES VAT & GLEIF LEI + Audit PDF", "type": "main", "index": 0 }]]
+    }
+  }
+}
